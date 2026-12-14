@@ -7,6 +7,7 @@ maplibregl.setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'te
 import kreis1 from './data/kreis1.json'
 import kreis1Simple from './data/kreis1-simple.json'
 import { SOURCES, LAYERS } from './sources'
+import { startParking, setParkingVisible, parkingState } from './parking'
 
 const STYLE_URL = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
 const BASE = 'base_v1.0.0'
@@ -124,11 +125,21 @@ function buildDashboard(map: maplibregl.Map) {
     const li = document.createElement('li')
     li.dataset.layer = l.id
     const src = l.sources.map((id) => `${byId[id].owner}: ${byId[id].name}`).join(' + ')
-    li.innerHTML = `<strong></strong><span class="badge">Stage ${l.stage}</span><p></p><span class="src"></span>`
+    li.innerHTML = l.live
+      ? `<strong></strong><button type="button" class="switch" role="switch" aria-checked="true" aria-label="Show ${l.name} on the map"><i></i></button><p></p><span class="src"></span><div class="live"></div>`
+      : `<strong></strong><span class="badge">Stage ${l.stage}</span><p></p><span class="src"></span>`
+    if (l.live) li.classList.add('on')
     li.querySelector('strong')!.textContent = l.name
     li.querySelector('p')!.textContent = l.what
     li.querySelector('.src')!.textContent = `Source: ${src}`
     list.append(li)
+    li.querySelector('.switch')?.addEventListener('click', (e) => {
+      const b = e.currentTarget as HTMLButtonElement
+      const on = b.getAttribute('aria-checked') !== 'true'
+      b.setAttribute('aria-checked', String(on))
+      li.classList.toggle('on', on)
+      if (l.id === 'parking') setParkingVisible(map, on)
+    })
   }
   const ul = document.getElementById('sources')!
   for (const s of SOURCES) {
@@ -161,6 +172,8 @@ function startClock() {
   setInterval(tick, 1000)
 }
 
+let parking: ReturnType<typeof startParking> | null = null
+
 async function main() {
   startClock()
   const style = darken(await (await fetch(STYLE_URL)).json())
@@ -184,6 +197,7 @@ async function main() {
     try { map.setSky({ 'sky-color': '#0b1424', 'horizon-color': '#16263f', 'fog-color': '#070b14', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.4 }) } catch { /* older engines have no sky */ }
     const cam = districtCamera(map)
     if (cam) map.jumpTo(cam)
+    parking = startParking(map, maplibregl.Popup)
     ;(window as unknown as { __twinReady: boolean }).__twinReady = true
   })
   // Hooks for the browser checks in scripts/shot.ts.
@@ -194,6 +208,7 @@ async function main() {
       flyTo: (id: string) => flyTo(map, id),
       k1Bounds: bounds.toArray(),
       k1Ring: ring,
+      parking: { state: parkingState, tick: () => parking?.tick() },
     },
   })
 }

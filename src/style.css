@@ -87,3 +87,37 @@ dialog#about > p { color: var(--dim); margin-bottom: 14px; }
   #map .maplibregl-ctrl-bottom-right { right: 0; bottom: 210px; }
   #map .maplibregl-ctrl-top-right { top: 70px; right: 0; }
 }
+
+/* live layers */
+.layers li.on { border-color: rgba(94, 234, 212, 0.35); background: rgba(94, 234, 212, 0.04); }
+.switch { grid-row: 1; grid-column: 2; align-self: start; width: 38px; height: 22px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.08); padding: 0; cursor: pointer; position: relative; }
+.switch i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--dim); transition: transform 0.2s, background 0.2s; }
+.switch[aria-checked="true"] { background: rgba(94, 234, 212, 0.25); border-color: var(--accent); }
+.switch[aria-checked="true"] i { transform: translateX(16px); background: var(--accent); }
+.switch:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.layers li:not(.on) .live { display: none; }
+.live { grid-column: 1 / -1; margin-top: 8px; }
+.sum { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0 10px; }
+.sum .big { font: 700 28px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sum .of { color: var(--text); font-size: 12.5px; }
+.sum .when { grid-column: 1 / -1; color: var(--dim); font-size: 11.5px; margin-top: 4px; }
+.sum .when::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; box-shadow: 0 0 8px var(--accent); animation: pulse 2s infinite; }
+.sum .when.bad { color: #fca5a5; }
+.sum .when.bad::before { background: #f87171; box-shadow: none; animation: none; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.parks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.parks button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; background: none; border: 0; padding: 6px 4px; border-radius: 8px; cursor: pointer; text-align: left; }
+.parks button:hover, .parks button:focus-visible { background: rgba(125, 211, 252, 0.08); outline: none; }
+.parks .n { font-size: 13px; }
+.parks .v { font: 600 12.5px ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+.parks .bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.parks .bar i { display: block; height: 100%; border-radius: 2px; }
+
+/* map popup */
+.twin-pop .maplibregl-popup-content { background: #0c1220; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 28px 10px 12px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+.twin-pop .maplibregl-popup-tip { border-top-color: #0c1220 !important; border-bottom-color: #0c1220 !important; }
+.twin-pop .maplibregl-popup-close-button { color: var(--dim); font-size: 18px; }
+.pop { display: grid; gap: 2px; font-size: 12.5px; }
+.pop span { color: var(--dim); }
+.pop b { font-size: 16px; margin-top: 4px; color: var(--accent); }
+.layers .parks li { display: block; padding: 0; border: 0; background: none; }

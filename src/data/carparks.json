@@ -1,0 +1,376 @@
+[
+ {
+  "pid": "accu",
+  "name": "Accu",
+  "address": "Fritz-Heeb-Weg 5",
+  "capacity": 213,
+  "lngLat": [
+   8.540591,
+   47.414853
+  ],
+  "k1": false
+ },
+ {
+  "pid": "albisriederplatz",
+  "name": "Albisriederplatz",
+  "address": "Badenerstrasse 380c",
+  "capacity": 65,
+  "lngLat": [
+   8.50812,
+   47.379393
+  ],
+  "k1": false
+ },
+ {
+  "pid": "bleicherweg",
+  "name": "Bleicherweg",
+  "address": "Beethovenstrasse 35",
+  "capacity": 258,
+  "lngLat": [
+   8.535696,
+   47.367372
+  ],
+  "k1": false
+ },
+ {
+  "pid": "center_11",
+  "name": "Center Eleven",
+  "address": "Sophie-Taeuber-Strasse 4",
+  "capacity": 377,
+  "lngLat": [
+   8.540275,
+   47.412826
+  ],
+  "k1": false
+ },
+ {
+  "pid": "cp",
+  "name": "City Parking",
+  "address": "Gessnerallee 14",
+  "capacity": 607,
+  "lngLat": [
+   8.535496,
+   47.37569
+  ],
+  "k1": true
+ },
+ {
+  "pid": "cityport",
+  "name": "Cityport",
+  "address": "Affolternstrasse 56",
+  "capacity": 131,
+  "lngLat": [
+   8.540895,
+   47.410875
+  ],
+  "k1": false
+ },
+ {
+  "pid": "crowne_plaza",
+  "name": "Crowne Plaza",
+  "address": "Bienenstrasse 9",
+  "capacity": 310,
+  "lngLat": [
+   8.506867,
+   47.381153
+  ],
+  "k1": false
+ },
+ {
+  "pid": "dorflinde",
+  "name": "Dorflinde",
+  "address": "Schwamendingenstrasse 31",
+  "capacity": 48,
+  "lngLat": [
+   8.548751,
+   47.407595
+  ],
+  "k1": false
+ },
+ {
+  "pid": "feldegg",
+  "name": "Feldegg",
+  "address": "Riesbachstrasse 6",
+  "capacity": 147,
+  "lngLat": [
+   8.553527,
+   47.360383
+  ],
+  "k1": false
+ },
+ {
+  "pid": "globus",
+  "name": "Globus",
+  "address": "Löwenstrasse 50a",
+  "capacity": 139,
+  "lngLat": [
+   8.537717,
+   47.376055
+  ],
+  "k1": true
+ },
+ {
+  "pid": "hardau",
+  "name": "Hardau II",
+  "address": "Norastrasse 38",
+  "capacity": 111,
+  "lngLat": [
+   8.509422,
+   47.381678
+  ],
+  "k1": false
+ },
+ {
+  "pid": "hb",
+  "name": "Hauptbahnhof",
+  "address": "Sihlquai 41",
+  "capacity": 176,
+  "lngLat": [
+   8.537598,
+   47.381563
+  ],
+  "k1": false
+ },
+ {
+  "pid": "helvetia",
+  "name": "Helvetiaplatz",
+  "address": "Molkenstrasse 9",
+  "capacity": 66,
+  "lngLat": [
+   8.526968,
+   47.37641
+  ],
+  "k1": false
+ },
+ {
+  "pid": "promenade",
+  "name": "Hohe Promenade",
+  "address": "Rämistrasse 22a",
+  "capacity": 480,
+  "lngLat": [
+   8.54801,
+   47.3687
+  ],
+  "k1": true
+ },
+ {
+  "pid": "jelmoli",
+  "name": "Jelmoli",
+  "address": "Steinmühleplatz 5",
+  "capacity": 227,
+  "lngLat": [
+   8.536501,
+   47.373841
+  ],
+  "k1": true
+ },
+ {
+  "pid": "jungholz",
+  "name": "Jungholz",
+  "address": "Jungholzstrasse 19",
+  "capacity": 119,
+  "lngLat": [
+   8.543832,
+   47.412941
+  ],
+  "k1": false
+ },
+ {
+  "pid": "max_bill_platz",
+  "name": "Max Bill-Platz",
+  "address": "Ellen-Widmann-Weg 2",
+  "capacity": 98,
+  "lngLat": [
+   8.5391,
+   47.414233
+  ],
+  "k1": false
+ },
+ {
+  "pid": "messe",
+  "name": "Messe",
+  "address": "Hagenholzstrasse 50",
+  "capacity": 1839,
+  "lngLat": [
+   8.553397,
+   47.413894
+  ],
+  "k1": false
+ },
+ {
+  "pid": "nordhaus",
+  "name": "Nordhaus",
+  "address": "Siewerdtstrasse 10",
+  "capacity": 184,
+  "lngLat": [
+   8.547492,
+   47.412086
+  ],
+  "k1": false
+ },
+ {
+  "pid": "octavo",
+  "name": "Octavo",
+  "address": "Brown-Boveri-Strasse 2",
+  "capacity": 113,
+  "lngLat": [
+   8.536488,
+   47.413603
+  ],
+  "k1": false
+ },
+ {
+  "pid": "opera",
+  "name": "Opéra",
+  "address": "Theaterstrasse 7",
+  "capacity": 297,
+  "lngLat": [
+   8.547099,
+   47.365203
+  ],
+  "k1": true
+ },
+ {
+  "pid": "p_west",
+  "name": "P West",
+  "address": "Förrlibuckstrasse 151",
+  "capacity": 1004,
+  "lngLat": [
+   8.510836,
+   47.392039
+  ],
+  "k1": false
+ },
+ {
+  "pid": "park_hyatt",
+  "name": "Park Hyatt",
+  "address": "Gotthardstrasse 27",
+  "capacity": 267,
+  "lngLat": [
+   8.53612,
+   47.36591
+  ],
+  "k1": false
+ },
+ {
+  "pid": "parkside",
+  "name": "Parkside",
+  "address": "Sophie-Taeuber-Strasse 14",
+  "capacity": 37,
+  "lngLat": [
+   8.539127,
+   47.412431
+  ],
+  "k1": false
+ },
+ {
+  "pid": "pfingstweid",
+  "name": "Pfingstweid",
+  "address": "Pfingstweidstrasse 9",
+  "capacity": 276,
+  "lngLat": [
+   8.517785,
+   47.387572
+  ],
+  "k1": false
+ },
+ {
+  "pid": "puls5",
+  "name": "Puls 5",
+  "address": "Technoparkstrasse 10",
+  "capacity": 59,
+  "lngLat": [
+   8.517561,
+   47.390902
+  ],
+  "k1": false
+ },
+ {
+  "pid": "stampfenbach",
+  "name": "Stampfenbach",
+  "address": "Niklausstrasse 17",
+  "capacity": 215,
+  "lngLat": [
+   8.539427,
+   47.386645
+  ],
+  "k1": false
+ },
+ {
+  "pid": "talgarten",
+  "name": "Talgarten",
+  "address": "Nüschelerstrasse 30",
+  "capacity": 110,
+  "lngLat": [
+   8.536012,
+   47.372146
+  ],
+  "k1": true
+ },
+ {
+  "pid": "unispital_nord",
+  "name": "Unispital Nord",
+  "address": "Frauenklinikstrasse 10",
+  "capacity": 104,
+  "lngLat": [
+   8.549771,
+   47.378908
+  ],
+  "k1": false
+ },
+ {
+  "pid": "uni_irchel",
+  "name": "Universität Irchel",
+  "address": "Winterthurerstrasse 181",
+  "capacity": 755,
+  "lngLat": [
+   8.546502,
+   47.398158
+  ],
+  "k1": false
+ },
+ {
+  "pid": "urania",
+  "name": "Urania",
+  "address": "Uraniastrasse 3",
+  "capacity": 480,
+  "lngLat": [
+   8.540752,
+   47.374372
+  ],
+  "k1": true
+ },
+ {
+  "pid": "utoquai",
+  "name": "Utoquai",
+  "address": "Färberstrasse 6",
+  "capacity": 153,
+  "lngLat": [
+   8.548526,
+   47.361735
+  ],
+  "k1": false
+ },
+ {
+  "pid": "zueri11",
+  "name": "Züri 11",
+  "address": "Nansenstrasse 7",
+  "capacity": 60,
+  "lngLat": [
+   8.545114,
+   47.410812
+  ],
+  "k1": false
+ },
+ {
+  "pid": "zuerichhorn",
+  "name": "Zürichhorn",
+  "address": "Baurstrasse 7",
+  "capacity": 195,
+  "lngLat": [
+   8.553073,
+   47.355402
+  ],
+  "k1": false
+ }
+]
