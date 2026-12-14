@@ -24,6 +24,12 @@ const settle = (page: Page) => page.waitForFunction('window.__twin.map.loaded() 
 const report: Record<string, unknown> = { url }
 
 const FEED = 'https://www.pls-zh.ch/plsFeed/rss'
+/** Puts the phone bottom sheet in the wanted state, whatever it was before. */
+async function sheet(page: Page, phone: boolean, open: boolean) {
+  if (!phone) return
+  const isOpen = await page.$eval('#dash', (d) => d.classList.contains('open'))
+  if (isOpen !== open) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+}
 const markers = (page: Page) => ev<Record<string, string>>(page, `(async () => { const o = {}; const d = await window.__twin.map.getSource('parking').getData(); for (const f of d.features) o[f.properties.pid] = f.properties.label; return o })()`)
 
 // Stage 2: live parking (C12 to C16, A3).
@@ -45,7 +51,7 @@ async function parkingChecks(page: Page, name: string, phone: boolean, r: Record
   const big = await page.locator('li[data-layer="parking"] .sum .big').textContent()
   r.C14 = { switchOn: await page.getAttribute('li[data-layer="parking"] .switch', 'aria-checked'), big, sumRows, equal: String(sumRows) === big, when: await page.locator('li[data-layer="parking"] .sum .when').textContent() }
   // C15: seven rows, clicking one flies to it
-  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+  await sheet(page, phone, true)
   await page.locator('li[data-layer="parking"]').scrollIntoViewIfNeeded()
   await page.screenshot({ path: `${out}/${tag}-${name}-5-parking-panel.png` })
   const first = page.locator('li[data-layer="parking"] .parks button').first()
@@ -54,7 +60,7 @@ async function parkingChecks(page: Page, name: string, phone: boolean, r: Record
   await page.waitForTimeout(2400); await settle(page)
   const dist = await ev<number>(page, `(() => { const c = window.__twin.map.getCenter(); const f = window.__twin.map.querySourceFeatures('parking').find(f => f.properties.pid === '${pid}'); const p = f.geometry.coordinates; return Math.round(Math.hypot((c.lng - p[0]) * 75500, (c.lat - p[1]) * 111200)) })()`)
   r.C15 = { rows: rows.length, flewTo: pid, metresOff: dist, popup: await page.isVisible('.twin-pop') }
-  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+  await sheet(page, phone, false)
   await page.screenshot({ path: `${out}/${tag}-${name}-6-carpark.png` })
   // C16: a failed read keeps the last values and says so; the next good read recovers
   r.errorsBeforeForcedFailure = errCount()
@@ -119,7 +125,7 @@ async function transitChecks(page: Page, name: string, phone: boolean, r: Record
   // C20: labels, colours, popup
   r.C20 = await ev(page, `window.__twin.map.getSource('transit').getData().then(d => ({ labels: d.features.every(f => f.properties.line), colours: [...new Set(d.features.map(f => f.properties.colour))] }))`)
   // C21: panel equals the map; click the most late item
-  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+  await sheet(page, phone, true)
   await page.locator('li[data-layer="transport"]').scrollIntoViewIfNeeded()
   const big = await page.locator('li[data-layer="transport"] .sum .big').textContent()
   const drawnNow = await ev<number>(page, `${T}.state.vehicles.length`)
@@ -134,9 +140,9 @@ async function transitChecks(page: Page, name: string, phone: boolean, r: Record
     fly = await landed
     await page.waitForTimeout(400); await settle(page)
     popupText = (await page.locator('.twin-pop').first().textContent().catch(() => '')) ?? ''
-    if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+    await sheet(page, phone, false)
     await page.screenshot({ path: `${out}/${tag}-${name}-8-vehicle.png` })
-    if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+    await sheet(page, phone, true)
   }
   r.C21 = { big, drawnNow, equal: String(drawnNow) === big, flyMetres: fly, note: await page.locator('li[data-layer="transport"] .note').textContent() }
   r.C20 = { ...(r.C20 as object), popup: popupText }
@@ -148,7 +154,7 @@ async function transitChecks(page: Page, name: string, phone: boolean, r: Record
   await page.unroute('**/transport.opendata.ch/**')
   await ev(page, `${T}.tick()`)
   r.A5recovered = await page.locator('li[data-layer="transport"] .sum .when').textContent()
-  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(400) }
+  await sheet(page, phone, false)
 }
 
 async function run(name: string, viewport: { width: number; height: number }, phone: boolean) {
@@ -173,8 +179,11 @@ async function run(name: string, viewport: { width: number; height: number }, ph
   r.C5 = await page.$$eval('#layers li', (lis) => lis.map((li) => (li.querySelector('strong')?.textContent ?? '') + ' | ' + (li.querySelector('.src')?.textContent ?? '') + ' | ' + (li.querySelector('.badge')?.textContent ?? '')))
   r.C6 = await page.locator('.whatif strong').textContent()
   const clock = await page.locator('#clock').textContent()
-  const zurich = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
-  r.C8 = { clock, zurich, match: clock?.startsWith(zurich) }
+  const zurich = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date())
+  // Compare in seconds so a minute rollover between the two reads is not a failure.
+  const secs = (x: string) => x.split(':').reduce((a, n) => a * 60 + Number(n), 0)
+  const gap = Math.abs(secs(zurich) - secs(clock ?? '0:0:0'))
+  r.C8 = { clock, zurich, gapSeconds: gap, match: Math.min(gap, 86400 - gap) <= 60 }
 
   if (phone) {
     // C10: bottom sheet collapsed, then opened
@@ -197,12 +206,12 @@ async function run(name: string, viewport: { width: number; height: number }, ph
   r.C4 = presets
 
   // C7: about dialog
-  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+  await sheet(page, phone, true)
   await page.click('#about-open'); await page.waitForTimeout(300)
   r.C7 = { open: await page.isVisible('#about'), sources: await page.$$eval('#sources a[href^="https://"]', (a) => a.length) }
   await page.screenshot({ path: `${out}/${tag}-${name}-4-about.png` })
   await page.click('#about-close')
-  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(400) }
+  await sheet(page, phone, false)
 
   r.errorsBeforeTransitFailure = errors.length
   await transitChecks(page, name, phone, r)
@@ -215,8 +224,9 @@ async function run(name: string, viewport: { width: number; height: number }, ph
   await ctx.close()
 }
 
-await run('desktop', { width: 1280, height: 800 }, false)
-await run('phone', { width: 390, height: 844 }, true)
+for (const [name, vp, phone] of [['desktop', { width: 1280, height: 800 }, false], ['phone', { width: 390, height: 844 }, true]] as const) {
+  try { await run(name, vp, phone) } catch (e) { report[name] = { crashed: String(e).split('\n')[0] } }
+}
 await browser.close()
 server?.stop(true)
 console.log(JSON.stringify(report, null, 1))
