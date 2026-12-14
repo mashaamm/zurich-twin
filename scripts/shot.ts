@@ -20,7 +20,7 @@ const browser = await chromium.launch({
   args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'],
 })
 const ev = <T>(page: Page, js: string) => page.evaluate(js) as Promise<T>
-const settle = (page: Page) => page.waitForFunction('window.__twin.map.loaded() && window.__twin.map.areTilesLoaded()', null, { timeout: 45000 }).then(() => page.waitForTimeout(600))
+const settle = (page: Page) => page.waitForFunction('window.__twin.map.loaded() && window.__twin.map.areTilesLoaded() && !window.__twin.map.isMoving()', null, { timeout: 45000 }).then(() => page.waitForTimeout(600))
 const report: Record<string, unknown> = { url }
 
 const FEED = 'https://www.pls-zh.ch/plsFeed/rss'
