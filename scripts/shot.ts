@@ -80,6 +80,77 @@ async function parkingChecks(page: Page, name: string, phone: boolean, r: Record
   r.C16 = { readsBefore: reads0, readsAfter: await ev<number>(page, 'window.__twin.parking.state.reads'), whileFailed: bad, recovered: await page.locator('li[data-layer="parking"] .sum .when').textContent(), interval: '60 s in code' }
 }
 
+// Stage 2b: trams and buses (C17 to C21, A4, A5).
+const T = 'window.__twin.transit'
+async function transitChecks(page: Page, name: string, phone: boolean, r: Record<string, unknown>) {
+  await page.waitForFunction(`${T}.state.reads > 0`, null, { timeout: 30000 })
+  // C17: one read asks 10 boards with a datetime 6 minutes back
+  const urls: string[] = []
+  const onReq = (q: { url(): string }) => { if (q.url().includes('transport.opendata.ch/v1/stationboard')) urls.push(q.url()) }
+  page.on('request', onReq)
+  await ev(page, `${T}.tick()`)
+  page.off('request', onReq)
+  const dt = urls.map((u) => new URL(u).searchParams.get('datetime'))
+  const boardEntries = await ev<number>(page, `${T}.state.journeys.size`)
+  r.C17 = { requests: urls.length, ids: new Set(urls.map((u) => new URL(u).searchParams.get('id'))).size, datetime: dt[0], journeysMerged: boardEntries }
+  // C19 and A4: recompute every drawn vehicle from its own stop times
+  await ev(page, `${T}.step()`)
+  r.C19A4 = await ev(page, `(async () => {
+    const now = Date.now(); const s = ${T}.state
+    const d = await window.__twin.map.getSource('transit').getData()
+    let worst = 0, bracket = 0, outside = 0
+    for (const f of d.features) {
+      const v = s.vehicles.find(x => x.id === f.properties.id); const a = v.from, b = v.next
+      const dwell = now >= a.arr && now < a.dep, moving = now >= a.dep && now < b.arr
+      if (dwell || moving) bracket++
+      const share = dwell ? 0 : (now - a.dep) / (b.arr - a.dep)
+      const ex = [a.lngLat[0] + (b.lngLat[0] - a.lngLat[0]) * share, a.lngLat[1] + (b.lngLat[1] - a.lngLat[1]) * share]
+      const p = f.geometry.coordinates
+      worst = Math.max(worst, Math.hypot((p[0] - ex[0]) * 75500, (p[1] - ex[1]) * 111200))
+      if (!${T}.inKreis1(p)) outside++
+    }
+    return { drawn: d.features.length, worstMetres: +worst.toFixed(2), bracketing: bracket, outsideKreis1: outside }
+  })()`)
+  // C18: something moves between two samples 3 s apart
+  const pos = () => ev<Record<string, number[]>>(page, `window.__twin.map.getSource('transit').getData().then(d => Object.fromEntries(d.features.map(f => [f.properties.id, f.geometry.coordinates])))`)
+  const p1 = await pos(); await page.waitForTimeout(3000); const p2 = await pos()
+  const moved = Object.keys(p1).filter((k) => p2[k] && (p1[k][0] !== p2[k][0] || p1[k][1] !== p2[k][1])).length
+  r.C18 = { drawn: Object.keys(p2).length, movedIn3s: moved }
+  // C20: labels, colours, popup
+  r.C20 = await ev(page, `window.__twin.map.getSource('transit').getData().then(d => ({ labels: d.features.every(f => f.properties.line), colours: [...new Set(d.features.map(f => f.properties.colour))] }))`)
+  // C21: panel equals the map; click the most late item
+  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+  await page.locator('li[data-layer="transport"]').scrollIntoViewIfNeeded()
+  const big = await page.locator('li[data-layer="transport"] .sum .big').textContent()
+  const drawnNow = await ev<number>(page, `${T}.state.vehicles.length`)
+  await page.screenshot({ path: `${out}/${tag}-${name}-7-transit-panel.png` })
+  const late = page.locator('li[data-layer="transport"] .late button').first()
+  let fly: unknown = 'no late vehicle right now'
+  let popupText = ''
+  if (await late.count()) {
+    const id = await late.getAttribute('data-id')
+    const landed = ev(page, `new Promise(res => window.__twin.map.once('moveend', () => { const v = ${T}.state.journeys.get('${id}'); const p = v && ${T}.locate(v, Date.now()); if (!p) return res('vehicle left its known stops'); const c = window.__twin.map.getCenter(); res(Math.round(Math.hypot((c.lng - p.lngLat[0]) * 75500, (c.lat - p.lngLat[1]) * 111200))) }))`)
+    await late.click()
+    fly = await landed
+    await page.waitForTimeout(400); await settle(page)
+    popupText = (await page.locator('.twin-pop').first().textContent().catch(() => '')) ?? ''
+    if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+    await page.screenshot({ path: `${out}/${tag}-${name}-8-vehicle.png` })
+    if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(500) }
+  }
+  r.C21 = { big, drawnNow, equal: String(drawnNow) === big, flyMetres: fly, note: await page.locator('li[data-layer="transport"] .note').textContent() }
+  r.C20 = { ...(r.C20 as object), popup: popupText }
+  // A5: all boards fail; vehicles keep moving on known times and the row says so
+  await page.route('**/transport.opendata.ch/**', (route) => route.abort())
+  await ev(page, `${T}.tick()`)
+  const q1 = await pos(); await page.waitForTimeout(2500); const q2 = await pos()
+  r.A5 = { when: await page.locator('li[data-layer="transport"] .sum .when').textContent(), drawn: Object.keys(q2).length, moving: Object.keys(q1).filter((k) => q2[k] && q1[k][0] !== q2[k][0]).length }
+  await page.unroute('**/transport.opendata.ch/**')
+  await ev(page, `${T}.tick()`)
+  r.A5recovered = await page.locator('li[data-layer="transport"] .sum .when').textContent()
+  if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(400) }
+}
+
 async function run(name: string, viewport: { width: number; height: number }, phone: boolean) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: phone, isMobile: phone })
   const page = await ctx.newPage()
@@ -133,7 +204,10 @@ async function run(name: string, viewport: { width: number; height: number }, ph
   await page.click('#about-close')
   if (phone) { await page.click('#sheet-handle'); await page.waitForTimeout(400) }
 
-  await parkingChecks(page, name, phone, r, () => errors.length)
+  r.errorsBeforeTransitFailure = errors.length
+  await transitChecks(page, name, phone, r)
+  const transitForced = errors.length - (r.errorsBeforeTransitFailure as number)
+  await parkingChecks(page, name, phone, r, () => errors.length - transitForced)
 
   // The one ERR_FAILED from the forced feed failure in C16 is expected and not counted.
   r.C9 = { errors: r.errorsBeforeForcedFailure, after: errors.length, list: errors.slice(0, 5) }

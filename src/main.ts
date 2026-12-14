@@ -8,6 +8,7 @@ import kreis1 from './data/kreis1.json'
 import kreis1Simple from './data/kreis1-simple.json'
 import { SOURCES, LAYERS } from './sources'
 import { startParking, setParkingVisible, parkingState } from './parking'
+import { startTransit, setTransitVisible, transitState, locate } from './transit'
 
 const STYLE_URL = 'https://vectortiles.geo.admin.ch/styles/ch.swisstopo.lightbasemap.vt/style.json'
 const BASE = 'base_v1.0.0'
@@ -139,6 +140,7 @@ function buildDashboard(map: maplibregl.Map) {
       b.setAttribute('aria-checked', String(on))
       li.classList.toggle('on', on)
       if (l.id === 'parking') setParkingVisible(map, on)
+      if (l.id === 'transport') setTransitVisible(map, on)
     })
   }
   const ul = document.getElementById('sources')!
@@ -173,6 +175,17 @@ function startClock() {
 }
 
 let parking: ReturnType<typeof startParking> | null = null
+let transit: ReturnType<typeof startTransit> | null = null
+
+/** Point in the Kreis 1 polygon (ray casting on the full outline). */
+function inKreis1([x, y]: [number, number]) {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
+  }
+  return hit
+}
 
 async function main() {
   startClock()
@@ -198,6 +211,7 @@ async function main() {
     const cam = districtCamera(map)
     if (cam) map.jumpTo(cam)
     parking = startParking(map, maplibregl.Popup)
+    transit = startTransit(map, maplibregl.Popup, inKreis1)
     ;(window as unknown as { __twinReady: boolean }).__twinReady = true
   })
   // Hooks for the browser checks in scripts/shot.ts.
@@ -209,6 +223,7 @@ async function main() {
       k1Bounds: bounds.toArray(),
       k1Ring: ring,
       parking: { state: parkingState, tick: () => parking?.tick() },
+      transit: { state: transitState, tick: () => transit?.tick(), step: () => transit?.step(), locate, inKreis1 },
     },
   })
 }

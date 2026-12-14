@@ -20,7 +20,7 @@ export type Layer = { id: string; name: string; what: string; sources: string[];
 // The layers I chose, in the order they arrive.
 export const LAYERS: Layer[] = [
   { id: 'parking', name: 'Parking', what: 'Free spaces in each car park, live', sources: ['parking', 'carparks'], stage: 2, live: true },
-  { id: 'transport', name: 'Public transport', what: 'Trams and buses on their lines, with delays', sources: ['transport'], stage: 2 },
+  { id: 'transport', name: 'Public transport', what: 'Trams and buses moving through Kreis 1, coloured by delay', sources: ['transport'], stage: 2, live: true },
   { id: 'air', name: 'Air and weather', what: 'Air quality, temperature, rain and wind', sources: ['air', 'weather'], stage: 2 },
   { id: 'traffic', name: 'Traffic', what: 'Cars per hour on the main roads', sources: ['traffic'], stage: 3 },
   { id: 'solar', name: 'Solar roofs', what: 'Which roofs suit solar panels', sources: ['solar'], stage: 3 },

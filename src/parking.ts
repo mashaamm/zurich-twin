@@ -116,6 +116,11 @@ function renderPanel(map: maplibregl.Map) {
   const t = document.createElement('span'); t.className = 'when' + (parkingState.failed ? ' bad' : '')
   t.textContent = parkingState.failed ? `feed unreachable · showing ${when}` : `live · feed read ${when}`
   summary.append(big, of, t)
+  if (!box.querySelector('.legend')) {
+    const key = document.createElement('p'); key.className = 'legend'
+    key.innerHTML = '<i class="ring" style="border-color:#34d399"></i>room <i class="ring" style="border-color:#fbbf24"></i>filling up <i class="ring" style="border-color:#f87171"></i>nearly full · ring, number is free spaces'
+    box.append(key)
+  }
 
   const ul = box.querySelector('ul') ?? box.appendChild(Object.assign(document.createElement('ul'), { className: 'parks' }))
   ul.innerHTML = ''
