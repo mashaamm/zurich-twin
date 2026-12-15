@@ -157,6 +157,71 @@ async function transitChecks(page: Page, name: string, phone: boolean, r: Record
   await sheet(page, phone, false)
 }
 
+// People flow (C23 to C27, A6, A7).
+const FL = 'window.__twin.flow'
+async function flowChecks(page: Page, name: string, phone: boolean, r: Record<string, unknown>) {
+  const P = 'li[data-layer="people"]'
+  // C24 (initial): day type and hour equal Zurich now
+  const z = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', weekday: 'short', hour: '2-digit', hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]))
+  const zDay = z.weekday === 'Sat' ? 'saturday' : z.weekday === 'Sun' ? 'sunday' : 'weekday'
+  const init = await ev<{ dayType: string; hour: number }>(page, `({ dayType: ${FL}.state.dayType, hour: ${FL}.state.hour })`)
+  await sheet(page, phone, true)
+  await page.locator(P).scrollIntoViewIfNeeded()
+  // C24: chips and slider drive the state
+  await page.click(`${P} [data-day="saturday"]`)
+  await page.locator(`${P} input[type=range]`).fill('15')
+  await page.waitForTimeout(300)
+  const after = await ev<{ dayType: string; hour: number }>(page, `({ dayType: ${FL}.state.dayType, hour: ${FL}.state.hour })`)
+  await page.click(`${P} .play`); await page.waitForTimeout(2000)
+  const played = await ev<number>(page, `${FL}.state.hour`)
+  await page.click(`${P} .play`)
+  await page.locator(`${P} input[type=range]`).fill('15'); await page.waitForTimeout(300)
+  r.C24 = { initial: init, zurichNow: { dayType: zDay, hour: Number(z.hour) % 24 }, initialMatches: init.dayType === zDay && init.hour === Number(z.hour) % 24, afterChipAndSlider: after, hourAfterPlaying2s: played, playAdvanced: played !== 15 }
+  // C23 and A7: map values and heights equal the data
+  r.C23 = await ev(page, `(async () => {
+    const d = await window.__twin.map.getSource('flow').getData(); const places = ${FL}.api().places
+    const bad = d.features.filter(f => { const p = places.find(x => x.id === f.properties.id); const v = p.usual.saturday[15] ?? 0; return f.properties.value !== v || Math.abs(f.properties.height - (4 + v / 100)) > 1e-9 })
+    return { features: d.features.length, layers: ['flow-street', 'flow-bike'].every(id => window.__twin.map.getLayer(id)), mismatches: bad.length, street329: d.features.find(f => f.properties.id === '329').properties }
+  })()`)
+  // C25 and A7: panel numbers
+  const panel = await page.evaluate((sel) => {
+    const box = document.querySelector(sel + ' .live')!
+    return {
+      big: box.querySelector('.sum .big')?.textContent, peak: box.querySelector('.peak')?.textContent,
+      bars: box.querySelectorAll('.flowchart .bar').length, on: [...box.querySelectorAll('.flowchart .bar.on')].map((b) => (b as SVGElement).dataset.hour),
+      rows: [...box.querySelectorAll('.flowlist button')].map((b) => [(b as HTMLElement).dataset.id, b.querySelector('.v')?.textContent]),
+      note: box.querySelector('.note')?.textContent, latest: box.querySelector('.latestnote')?.textContent,
+    }
+  }, P)
+  const expect = await ev<{ total: number; peakH: number; peakV: number; rows: Record<string, number> }>(page, `(() => { const ps = ${FL}.api().places; const st = ps.filter(p => p.kind === 'street'); const tot = h => st.reduce((a, p) => a + (p.usual.saturday[h] ?? 0), 0); const all = Array.from({ length: 24 }, (_, h) => tot(h)); const m = Math.max(...all); return { total: tot(15), peakH: all.indexOf(m), peakV: m, rows: Object.fromEntries(ps.map(p => [p.id, p.usual.saturday[15] ?? 0])) } })()`)
+  const num = (t?: string | null) => Number((t ?? '').replace(/[^0-9]/g, ''))
+  r.C25 = { big: panel.big, expected: expect.total, bigOk: num(panel.big) === expect.total, peak: panel.peak, peakOk: (panel.peak ?? '').includes(String(expect.peakH).padStart(2, '0') + ':00') && num((panel.peak ?? '').split('with')[1]) === expect.peakV, bars: panel.bars, marked: panel.on }
+  r.A7 = { rowsMatch: panel.rows.every(([id, v]) => num(v) === expect.rows[id!]), rows: panel.rows.length }
+  r.A6 = { note: panel.note, ok: /4 streets/.test(panel.note ?? '') && /no open count/.test(panel.note ?? '') }
+  await page.screenshot({ path: `${out}/${tag}-${name}-9-flow-panel.png` })
+  // C26: latest full day read live, drawn when its day type is chosen
+  const urls: string[] = []
+  const onReq = (q: { url(): string }) => { if (q.url().includes('datastore_search')) urls.push(q.url()) }
+  page.on('request', onReq)
+  await ev(page, `${FL}.api().readLatest()`)
+  page.off('request', onReq)
+  const latest = await ev<{ date: string; dayType: string; total: number[] } | null>(page, `${FL}.state.latest`)
+  if (latest) await page.click(`${P} [data-day="${latest.dayType}"]`)
+  await page.waitForTimeout(300)
+  const line = await page.evaluate((sel) => { const pl = document.querySelector(sel + ' .flowchart .latest'); return pl ? pl.getAttribute('points')!.trim().split(/\s+/).length : 0 }, P)
+  r.C26 = { requests: urls.length, date: latest?.date, dayType: latest?.dayType, points: line, label: await page.locator(`${P} .latestnote`).textContent() }
+  await page.screenshot({ path: `${out}/${tag}-${name}-10-flow-latest.png` })
+  // C27: popup from the list
+  await page.click(`${P} [data-day="saturday"]`); await page.waitForTimeout(200)
+  await page.click(`${P} .flowlist button[data-id="329"]`)
+  await page.waitForTimeout(2200); await settle(page)
+  const pop = (await page.locator('.twin-pop').first().textContent().catch(() => '')) ?? ''
+  const towards = await ev<Record<string, number>>(page, `(() => { const p = ${FL}.api().places.find(x => x.id === '329'); return Object.fromEntries(Object.entries(p.towards).map(([k, v]) => [k, v.saturday[15]])) })()`)
+  r.C27 = { popup: pop, hasName: pop.includes('Bahnhofstrasse (Mitte)'), countOk: pop.includes((expect.rows['329']).toLocaleString('de-CH')), directionsOk: Object.entries(towards).every(([k, v]) => pop.includes(`towards ${k}: ${(v ?? 0).toLocaleString('de-CH')}`)) }
+  await sheet(page, phone, false)
+  await page.screenshot({ path: `${out}/${tag}-${name}-11-flow-street.png` })
+}
+
 async function run(name: string, viewport: { width: number; height: number }, phone: boolean) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: phone, isMobile: phone })
   const page = await ctx.newPage()
@@ -213,6 +278,7 @@ async function run(name: string, viewport: { width: number; height: number }, ph
   await page.click('#about-close')
   await sheet(page, phone, false)
 
+  await flowChecks(page, name, phone, r)
   r.errorsBeforeTransitFailure = errors.length
   await transitChecks(page, name, phone, r)
   const transitForced = errors.length - (r.errorsBeforeTransitFailure as number)

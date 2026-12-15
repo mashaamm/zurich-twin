@@ -7,7 +7,7 @@ export const SOURCES: Source[] = [
   { id: 'parking', name: 'Parkleitsystem (free parking spaces)', owner: 'Stadt Zürich', url: 'https://data.stadt-zuerich.ch/dataset/parkleitsystem', updates: 'live', use: 'Free spaces in each car park' },
   { id: 'carparks', name: 'Public car parks (locations and capacity)', owner: 'Stadt Zürich', url: 'https://data.stadt-zuerich.ch/dataset/geo_oeffentlich_zugaengliche_parkhaeuser', updates: 'when car parks change', use: 'Where each car park is and how many public spaces it has' },
   { id: 'traffic', name: 'Car traffic counts', owner: 'Stadt Zürich', url: 'https://data.stadt-zuerich.ch/dataset/sid_dav_verkehrszaehlung_miv_od2031', updates: 'daily', use: 'Cars per hour at road sensors' },
-  { id: 'footbike', name: 'Foot and bike counts', owner: 'Stadt Zürich', url: 'https://data.stadt-zuerich.ch/dataset/ted_taz_verkehrszaehlungen_werte_fussgaenger_velo', updates: 'daily', use: 'People on foot and on bikes at counting points' },
+  { id: 'footbike', name: 'Foot and bike counts', owner: 'Stadt Zürich', url: 'https://data.stadt-zuerich.ch/dataset/ted_taz_verkehrszaehlungen_werte_fussgaenger_velo', updates: 'daily', use: 'Bikes an hour at the 2 Kreis 1 counters with enough data' },
   { id: 'hystreet', name: 'Bahnhofstrasse pedestrian counts', owner: 'Stadt Zürich (hystreet)', url: 'https://data.stadt-zuerich.ch/dataset/hystreet_fussgaengerfrequenzen', updates: 'hourly', use: 'How many people walk Bahnhofstrasse each hour' },
   { id: 'air', name: 'Air quality, hourly', owner: 'Stadt Zürich (UGZ)', url: 'https://data.stadt-zuerich.ch/dataset/ugz_luftschadstoffmessung_stundenwerte', updates: 'hourly', use: 'NO2, ozone and fine dust' },
   { id: 'weather', name: 'SwissMetNet weather stations', owner: 'MeteoSwiss', url: 'https://opendatadocs.meteoswiss.ch/', updates: 'every 10 minutes', use: 'Temperature, rain, wind' },
@@ -24,5 +24,5 @@ export const LAYERS: Layer[] = [
   { id: 'air', name: 'Air and weather', what: 'Air quality, temperature, rain and wind', sources: ['air', 'weather'], stage: 2 },
   { id: 'traffic', name: 'Traffic', what: 'Cars per hour on the main roads', sources: ['traffic'], stage: 3 },
   { id: 'solar', name: 'Solar roofs', what: 'Which roofs suit solar panels', sources: ['solar'], stage: 3 },
-  { id: 'people', name: 'People flow', what: 'Where people usually are at each hour of the day', sources: ['hystreet', 'footbike'], stage: 3 },
+  { id: 'people', name: 'People flow', what: 'How many people usually pass the counted streets at each hour, and the latest day', sources: ['hystreet', 'footbike'], stage: 3, live: true },
 ]

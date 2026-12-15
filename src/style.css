@@ -127,3 +127,19 @@ dialog#about > p { color: var(--dim); margin-bottom: 14px; }
 .legend { color: var(--dim); font-size: 11.5px; margin-top: 8px; line-height: 1.8; }
 .legend i { display: inline-block; margin-left: 6px; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin: 0 4px 0 2px; }
 .legend i.ring { background: #0b1220; border: 2px solid; box-sizing: border-box; }
+
+/* people flow */
+.flowctl { display: grid; gap: 8px; margin-bottom: 10px; }
+.chips.small button { padding: 4px 10px; font-size: 12.5px; }
+.slider { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.slider input[type=range] { width: 100%; accent-color: #db2777; }
+.slider .hour { font: 600 14px ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+.play { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(219, 39, 119, 0.15); cursor: pointer; font-size: 12px; }
+.play:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.flowchart { width: 100%; height: auto; margin-top: 8px; display: block; }
+.flowchart .bar { fill: rgba(124, 58, 237, 0.55); cursor: pointer; }
+.flowchart .bar.on { fill: #fde047; }
+.flowchart .latest { fill: none; stroke: #ffffff; stroke-width: 1.6; stroke-linejoin: round; opacity: 0.9; }
+.flowchart text { fill: #6b7d99; font-size: 9px; font-family: ui-monospace, Menlo, monospace; }
+.latestnote { font-size: 11.5px; }
+.pop .dir { font-size: 12px; }
