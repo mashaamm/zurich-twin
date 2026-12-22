@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@mapbox/vector-tile": "^3.0.0",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "pbf": "^5.2.1",
     "playwright-core": "^1.66.0",
     "typescript": "^7.0.2",
